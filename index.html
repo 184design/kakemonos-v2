@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>184Design – Porte-kakémonos sous marquise – maquette de principe</title>
+<style>
+:root{--ink:#1d2b3a;--muted:#5f6b77;--line:#c9cfd5;--paper:#f6f7f8;--accent:#c4512b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper)}
+main{max-width:1200px;margin:0 auto;padding:24px 20px 32px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+#view{width:100%;height:68vh;min-height:420px;border:1px solid var(--line);background:#dfe6ea;cursor:grab;touch-action:none;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--muted)}
+.bar .lab{margin-left:8px}.bar .lab:first-child{margin-left:0}
+button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:4px;cursor:pointer}
+button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+aside{font-size:14px;line-height:1.55}
+aside h2{font-size:15px;font-weight:500;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--ink)}
+aside ul{margin:0 0 20px;padding-left:18px}aside li{margin-bottom:6px}
+ul.leg{list-style:none;padding-left:0}
+.key{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px;border:1px solid #888}
+.cart{border:1px solid var(--ink);font-size:13px;margin-top:8px}
+.cart div{display:flex;justify-content:space-between;gap:12px;padding:5px 8px;border-top:1px solid var(--line)}
+.cart div:first-child{border-top:0;font-weight:500}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<section>
+<h1>Porte-kakémonos sous marquise</h1>
+<p class="sub">Maquette de principe V2 (principe fabricant) – sections, entraxes et étriers à confirmer au relevé</p>
+<canvas id="view" aria-label="Maquette 3D de principe"></canvas>
+<div class="bar" id="bar"></div>
+<p class="hint">Glisser pour tourner autour, molette ou pincement pour zoomer.</p>
+</section>
+<aside>
+<h2>Principe</h2>
+<ul><li>Châssis en tube aluminium Ø 20 × 2 mm cintré d’un seul tenant, thermolaqué : forme en U aux angles arrondis, ou bas en arc suivant le visuel (à confirmer).</li><li>Châssis soudé sous un plat supérieur élargi qui assure la rigidité : pas de contreventement en croix (à confirmer par la note de calcul au vent).</li><li>Fixation par étriers carrés filetés inox A4 enserrant les traverses existantes de la marquise : réversible, sans perçage ni soudure sur l’existant.</li><li>Câble antichute inox indépendant pour chaque cadre, passé dans un perçage du châssis.</li><li>Visuel textile microperforé recto verso, confectionné en housse (« chaussette ») enfilée sur le cadre.</li></ul>
+<h2>Légende</h2>
+<ul class="leg"><li><span class="key" style="background:#f4f2ec"></span>Châssis et plat alu thermolaqué</li><li><span class="key" style="background:#aeb3b8"></span>Étriers et écrous inox A4</li><li><span class="key" style="background:#e8e6e0"></span>Traverses existantes de la marquise</li><li><span class="key" style="background:#d85a30"></span>Câble antichute</li><li><span class="key" style="background:#2f9e6a"></span>Visuel microperforé (indicatif)</li></ul>
+<div class="cart"><div><span>184Design</span><span>Bureau d’études</span></div><div><span>Objet</span><span>Cadres kakémonos</span></div><div><span>Quantité</span><span>24 + 1 prototype</span></div><div><span>Version</span><span>V2 – 04/12/2026</span></div></div>
+</aside>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Bibliothèque commune des maquettes 184Design — three.js r128, unités en mètres, Y vers le haut.
+const cvs=document.getElementById('view');
+const renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setClearColor(0xdfe6ea);
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xdfe6ea,16,40);
+const cam=new THREE.PerspectiveCamera(45,1,0.05,120);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,0.8));
+const sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(6,10,8);scene.add(sun);
+
+// Matières standard (garder ce code couleur d'un projet à l'autre)
+const M=c=>new THREE.MeshLambertMaterial({color:c});
+const MAT={
+  alu:M(0xf4f2ec),       // alu thermolaqué blanc : structure à fabriquer
+  aluBrut:M(0xc8ccd0),   // alu brut ou anodisé
+  inox:M(0xaeb3b8),      // pinces, colliers, visserie
+  acierNoir:M(0x2f3336), // acier peint noir
+  bois:M(0xc9a676),      // CP, bois clair
+  mdfNoir:M(0x2b2b2b),
+  existant:M(0x9aa1a7),  // structure existante générique
+  sombre:M(0x2a2f33),
+  pierre:M(0xd9d2c3),
+  vitrine:M(0x26303a),
+  sol:M(0xaaa79f),
+  route:M(0x55585c)
+};
+const ROUGE_SECU=0xd85a30; // câbles antichute, élingues de sécurité : toujours cette couleur
+
+// Primitives. p = parent (groupe), par défaut la scène.
+function box(w,h,d,mat,x,y,z,p){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);(p||scene).add(m);return m;}
+// Tube rond ; axe 'y' (défaut), 'x' ou 'z'.
+function cyl(r,len,mat,x,y,z,p,axe){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,12),mat);if(axe==='x')c.rotation.z=Math.PI/2;if(axe==='z')c.rotation.x=Math.PI/2;c.position.set(x,y,z);(p||scene).add(c);return c;}
+// Tube rond entre deux points [x,y,z] : jambes de force, haubans, tirants.
+function seg(a,b,r,mat,p){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b);const d=new THREE.Vector3().subVectors(B,A);const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),mat);c.position.copy(A).add(B).multiplyScalar(0.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());(p||scene).add(c);return c;}
+// Tube cintré : 3 points = courbe de Bézier (départ, point de contrôle, arrivée) ; plus = courbe lissée.
+function courbe(points,r,mat,p){const pts=points.map(v=>new THREE.Vector3(...v));const cv=pts.length===3?new THREE.QuadraticBezierCurve3(...pts):new THREE.CatmullRomCurve3(pts);const m=new THREE.Mesh(new THREE.TubeGeometry(cv,40,r,8,false),mat);(p||scene).add(m);return m;}
+// Câble fin (antichute, élingue, câble de suspension).
+function cable(a,b,couleur,p){const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]),new THREE.LineBasicMaterial({color:couleur||ROUGE_SECU}));(p||scene).add(l);return l;}
+// Pince « sandwich » sous un élément existant : mâchoire basse à y, haute à y+ep.
+function pince(x,y,z,p,ep){ep=ep||0.12;box(0.07,0.02,0.05,MAT.inox,x,y,z,p);box(0.07,0.015,0.05,MAT.inox,x,y+ep,z,p);box(0.01,ep,0.01,MAT.inox,x+0.03,y+ep/2,z,p);}
+function groupe(x,y,z,p){const g=new THREE.Group();g.position.set(x||0,y||0,z||0);(p||scene).add(g);return g;}
+
+// Visuel textile ou panneau imprimé, recto verso. Le haut du visuel est à l'origine du groupe et il descend de h.
+// opt : couleur, texte, sousTexte, basArrondi (bool), normale ('x' : plan YZ, ou 'z' : plan XY).
+// Jamais de logo ni de visuel réel du client : texte générique uniquement.
+function visuel(w,h,opt,p){opt=opt||{};const c=document.createElement('canvas');c.width=256;c.height=Math.round(256*h/w);const x=c.getContext('2d');const W=c.width,Hc=c.height;
+x.fillStyle=opt.couleur||'#2f9e6a';x.beginPath();x.moveTo(0,0);x.lineTo(W,0);
+if(opt.basArrondi){x.lineTo(W,Hc*0.86);x.quadraticCurveTo(W/2,Hc*1.12,0,Hc*0.86);}else{x.lineTo(W,Hc);x.lineTo(0,Hc);}
+x.closePath();x.fill();x.fillStyle='#ffffff';x.textAlign='center';x.font='500 34px sans-serif';x.fillText(opt.texte||'VISUEL',W/2,Hc*0.45);
+x.font='22px sans-serif';x.fillText(opt.sousTexte||'',W/2,Hc*0.45+34);
+const t=new THREE.CanvasTexture(c);t.anisotropy=8;const fm=new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:0.4});
+const g=new THREE.Group();const nx=(opt.normale||'x')==='x';const rot=nx?Math.PI/2:0;
+[[rot,0.006],[rot+Math.PI,-0.006]].forEach(([r,o])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),fm);m.rotation.y=r;if(nx)m.position.x=o;else m.position.z=o;m.position.y=-h/2;g.add(m);});
+(p||scene).add(g);return g;}
+
+// Texture de grille / métal déployé (losanges) pour un plan horizontal.
+function grilleTexture(repX,repY,couleur){const mc=document.createElement('canvas');mc.width=mc.height=64;const g=mc.getContext('2d');g.strokeStyle=couleur||'rgba(225,225,220,0.95)';g.lineWidth=5;g.beginPath();g.moveTo(32,0);g.lineTo(64,32);g.lineTo(32,64);g.lineTo(0,32);g.closePath();g.stroke();const t=new THREE.CanvasTexture(mc);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repX,repY);t.anisotropy=8;return t;}
+function planHorizontal(w,d,tex,x,y,z){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshLambertMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);scene.add(m);return m;}
+// Personnage de 1,75 m pour l'échelle : en mettre un dans chaque maquette.
+function silhouette(x,z){const g=groupe(x,0,z);const b=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.2,1.45,12),M(0x3d4a5c));b.position.y=0.73;g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,12),M(0xc9a184));h.position.y=1.6;g.add(h);return g;}
+
+// Ce qui dépend des options (format, variante…) se crée dans le groupe dyn, reconstruit à chaque clic.
+let dyn=groupe();
+function resetDyn(){scene.remove(dyn);dyn=groupe();}
+
+</script>
+<script>
+// HAUSSMAN — cadres porte-kakémonos, principe fabricant (04/12/2026) :
+// tube alu Ø20×2 cintré d'un seul tenant, soudé sous un plat supérieur élargi, étriers carrés inox A4
+// autour des traverses existantes, pas de contreventement en croix, câble antichute, housse microperforée.
+const CONFIG={
+  options:[
+    {cle:'fmt',libelle:'Format',defaut:'A',choix:[{valeur:'A',libelle:'500 × 1000 mm'},{valeur:'B',libelle:'800 × 1200 mm'}]},
+    {cle:'bas',libelle:'Bas du cadre',defaut:'U',choix:[{valeur:'U',libelle:'U arrondi (fabricant)'},{valeur:'arc',libelle:'Arc (forme du visuel)'}]}
+  ],
+  vues:{
+    trottoir:{libelle:'Trottoir',cible:[0,3.4,1.8],th:1.1,ph:1.78,r:9.5},
+    face:{libelle:'Face',cible:[0,3.85,1.6],th:Math.PI/2,ph:1.62,r:2.0},
+    profil:{libelle:'Profil',cible:[0,3.95,1.6],th:0.35,ph:1.7,r:2.4},
+    detail:{libelle:'Détail fixation',cible:[0,4.43,1.6],th:1.25,ph:2.25,r:1.0}
+  }
+};
+const YT=4.5, TRAV_H=0.09, TRAV_W=0.05;
+function construireFixe(){
+  box(22,8,0.6,MAT.pierre,0,4,-0.3);
+  [-7.5,-2.5,2.5,7.5].forEach(x=>box(3.4,3.5,0.05,MAT.vitrine,x,2.05,0.01));
+  [-10,-5,0,5,10].forEach(x=>box(0.9,4.4,0.14,M(0xe9e5dd),x,2.2,0.07));
+  box(22,0.1,6,MAT.sol,0,-0.05,3);box(22,0.1,8,MAT.route,0,-0.09,10);box(22,0.16,0.22,M(0xbdb8ad),0,0.02,6);
+  box(22,0.08,3.3,MAT.sombre,0,5.0,1.6);
+  [0.5,1.2,1.9,2.6].forEach(z=>box(22,0.14,0.08,MAT.sombre,0,4.78,z));
+  planHorizontal(22,3.1,grilleTexture(180,26),0,4.56,1.6);
+  const blanc=M(0xe8e6e0);
+  [0.12,3.08].forEach(z=>cyl(0.045,22,blanc,0,4.5,z,null,'x'));
+  for(let x=-10;x<=10.01;x+=1.25)box(TRAV_W,TRAV_H,3,blanc,x,YT,1.6);
+  const warm=new THREE.MeshBasicMaterial({color:0xf2b25c});
+  for(let i=0;i<160;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(0.018,6,6),warm);s.position.set(-11+Math.random()*22,4.47,0.2+Math.random()*2.8);scene.add(s);}
+  silhouette(1.2,4.2);
+}
+function housse(w,h,R,bas,p){
+  const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const x=c.getContext('2d');const W=c.width,Hc=c.height,r=R/w*W;
+  x.fillStyle='#2f9e6a';x.beginPath();x.moveTo(0,0);x.lineTo(W,0);
+  if(bas==='U'){x.lineTo(W,Hc-r);x.quadraticCurveTo(W,Hc,W-r,Hc);x.lineTo(r,Hc);x.quadraticCurveTo(0,Hc,0,Hc-r);}
+  else{x.lineTo(W,Hc*0.86);x.quadraticCurveTo(W/2,Hc*1.12,0,Hc*0.86);}
+  x.closePath();x.fill();
+  x.fillStyle='#ffffff';x.textAlign='center';x.font='500 68px sans-serif';x.fillText('VISUEL',W/2,Hc*0.42);
+  x.font='36px sans-serif';x.fillText('housse microperforée',W/2,Hc*0.42+64);
+  x.globalCompositeOperation='destination-out';
+  for(let yy=3;yy<Hc;yy+=6)for(let xx=3+((yy/6)%2)*3;xx<W;xx+=6){x.beginPath();x.arc(xx,yy,1.1,0,7);x.fill();}
+  const t=new THREE.CanvasTexture(c);t.anisotropy=8;
+  const m=new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:0.4});
+  const g=groupe(0,0,0,p);
+  [[Math.PI/2,0.012],[-Math.PI/2,-0.012]].forEach(([ry,o])=>{const pl=new THREE.Mesh(new THREE.PlaneGeometry(w+0.02,h),m);pl.rotation.y=ry;pl.position.set(o,-h/2,0);g.add(pl);});
+  return g;
+}
+function cheminTube(w,h,R,bas){
+  const V=(z,y)=>new THREE.Vector3(0,y,z);const cp=new THREE.CurvePath();
+  if(bas==='U'){
+    cp.add(new THREE.LineCurve3(V(-w/2,0),V(-w/2,-h+R)));
+    cp.add(new THREE.QuadraticBezierCurve3(V(-w/2,-h+R),V(-w/2,-h),V(-w/2+R,-h)));
+    cp.add(new THREE.LineCurve3(V(-w/2+R,-h),V(w/2-R,-h)));
+    cp.add(new THREE.QuadraticBezierCurve3(V(w/2-R,-h),V(w/2,-h),V(w/2,-h+R)));
+    cp.add(new THREE.LineCurve3(V(w/2,-h+R),V(w/2,0)));
+  }else{
+    const y0=-h*0.86;
+    cp.add(new THREE.LineCurve3(V(-w/2,0),V(-w/2,y0)));
+    cp.add(new THREE.QuadraticBezierCurve3(V(-w/2,y0),V(0,-h*1.12),V(w/2,y0)));
+    cp.add(new THREE.LineCurve3(V(w/2,y0),V(w/2,0)));
+  }
+  return cp;
+}
+function etrier(z,p){
+  const yTop=YT+TRAV_H/2+0.006, yBas=YT-TRAV_H/2-0.03, dx=TRAV_W/2+0.006;
+  box(2*dx+0.012,0.008,0.012,MAT.inox,0,yTop,z,p);
+  [-dx,dx].forEach(xx=>{cyl(0.004,yTop-yBas,MAT.inox,xx,(yTop+yBas)/2,z,p);box(0.014,0.01,0.014,MAT.inox,xx,yBas+0.005,z,p);});
+}
+function construire(s){
+  const w=s.fmt==='A'?0.5:0.8,h=s.fmt==='A'?1.0:1.2,zc=1.6,R=s.fmt==='A'?0.09:0.12,rr=0.01;
+  const yP=YT-TRAV_H/2-0.008;
+  [-7.5,-5,-2.5,0,2.5,5,7.5].forEach(x=>{
+    const g=groupe(x,0,0,dyn);
+    box(0.12,0.008,w+0.06,MAT.alu,0,yP+0.004,zc,g);
+    const nE=s.fmt==='A'?2:3;
+    for(let i=0;i<nE;i++)etrier(zc-(w/2-0.04)+i*(w-0.08)/(nE-1),g);
+    const f=groupe(0,yP-0.002,zc,g);
+    f.add(new THREE.Mesh(new THREE.TubeGeometry(cheminTube(w,h,R,s.bas),120,rr,10,false),MAT.alu));
+    housse(w,h,R,s.bas,f).position.y=-0.005;
+    cable([0.03,YT+TRAV_H/2+0.004,zc-w/2+0.14],[0.012,yP-0.06,zc-w/2],ROUGE_SECU,g);
+    const bague=new THREE.Mesh(new THREE.TorusGeometry(0.014,0.003,6,16),new THREE.MeshLambertMaterial({color:ROUGE_SECU}));bague.position.set(0.012,yP-0.06,zc-w/2);bague.rotation.y=Math.PI/2;g.add(bague);
+  });
+}
+
+</script>
+<script>
+// Démarrage commun : caméra orbitale, boutons d'options et de vues générés depuis CONFIG.
+const target=new THREE.Vector3();let th=1,ph=1.6,r=8;
+function resize(){const w=cvs.clientWidth,h=cvs.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+window.addEventListener('resize',resize);
+function view(k){const v=CONFIG.vues[k];target.set(...v.cible);th=v.th;ph=v.ph;r=v.r;}
+function place(){cam.position.set(target.x+r*Math.sin(ph)*Math.sin(th),target.y+r*Math.cos(ph),target.z+r*Math.sin(ph)*Math.cos(th));cam.lookAt(target);}
+const pts=new Map();let lastDist=0;
+cvs.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});cvs.setPointerCapture(e.pointerId);cvs.style.cursor='grabbing';});
+cvs.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+if(pts.size===1){th-=(e.clientX-p.x)*0.006;ph=Math.min(2.6,Math.max(0.2,ph-(e.clientY-p.y)*0.005));}
+pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(lastDist)r=Math.min(30,Math.max(0.8,r*lastDist/d));lastDist=d;}});
+const up=e=>{pts.delete(e.pointerId);lastDist=0;cvs.style.cursor='grab';};
+cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
+cvs.addEventListener('wheel',e=>{e.preventDefault();r=Math.min(30,Math.max(0.8,r*(1+Math.sign(e.deltaY)*0.08)));},{passive:false});
+const state={};const bar=document.getElementById('bar');const btns=[];
+function lab(t){const s=document.createElement('span');s.className='lab';s.textContent=t;bar.appendChild(s);}
+(CONFIG.options||[]).forEach(o=>{state[o.cle]=o.defaut;lab(o.libelle);o.choix.forEach(c=>{const b=document.createElement('button');b.textContent=c.libelle;b.onclick=()=>{state[o.cle]=c.valeur;rebuild();};bar.appendChild(b);btns.push({b,cle:o.cle,v:c.valeur});});});
+lab('Vue');Object.entries(CONFIG.vues).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v.libelle;b.onclick=()=>view(k);bar.appendChild(b);});
+function rebuild(){resetDyn();construire(state);btns.forEach(x=>x.b.classList.toggle('on',state[x.cle]===x.v));}
+resize();construireFixe();rebuild();view(Object.keys(CONFIG.vues)[0]);
+const clock=new THREE.Clock();
+(function loop(){if(typeof animer==='function')animer(clock.getElapsedTime(),state);place();renderer.render(scene,cam);requestAnimationFrame(loop);})();
+
+</script>
+</body>
+</html>
