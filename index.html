@@ -41,7 +41,7 @@ ul.leg{list-style:none;padding-left:0}
 </section>
 <aside>
 <h2>Principe</h2>
-<ul><li>Châssis en tube aluminium Ø 20 × 2 mm cintré d’un seul tenant, thermolaqué : forme en U aux angles arrondis, ou bas en arc suivant le visuel (à confirmer).</li><li>Châssis soudé sous un plat supérieur élargi qui assure la rigidité : pas de contreventement en croix (à confirmer par la note de calcul au vent).</li><li>Fixation par étriers carrés filetés inox A4 enserrant les traverses existantes de la marquise : réversible, sans perçage ni soudure sur l’existant.</li><li>Câble antichute inox indépendant pour chaque cadre, passé dans un perçage du châssis.</li><li>Visuel textile microperforé recto verso, confectionné en housse (« chaussette ») enfilée sur le cadre.</li></ul>
+<ul><li>Châssis en tube aluminium Ø 20 × 2 mm cintré d’un seul tenant, thermolaqué : bas cintré en arc suivant la forme du visuel.</li><li>Châssis soudé sous un plat supérieur élargi qui assure la rigidité : pas de contreventement en croix (à confirmer par la note de calcul au vent).</li><li>Fixation par étriers carrés filetés inox A4 enserrant les traverses existantes de la marquise : réversible, sans perçage ni soudure sur l’existant.</li><li>Câble antichute inox indépendant pour chaque cadre, passé dans un perçage du châssis.</li><li>Visuel textile microperforé recto verso, confectionné en housse (« chaussette ») enfilée sur le cadre.</li></ul>
 <h2>Légende</h2>
 <ul class="leg"><li><span class="key" style="background:#f4f2ec"></span>Châssis et plat alu thermolaqué</li><li><span class="key" style="background:#aeb3b8"></span>Étriers et écrous inox A4</li><li><span class="key" style="background:#e8e6e0"></span>Traverses existantes de la marquise</li><li><span class="key" style="background:#d85a30"></span>Câble antichute</li><li><span class="key" style="background:#2f9e6a"></span>Visuel microperforé (indicatif)</li></ul>
 <div class="cart"><div><span>184Design</span><span>Bureau d’études</span></div><div><span>Objet</span><span>Cadres kakémonos</span></div><div><span>Quantité</span><span>24 + 1 prototype</span></div><div><span>Version</span><span>V2 – 04/12/2026</span></div></div>
@@ -120,8 +120,7 @@ function resetDyn(){scene.remove(dyn);dyn=groupe();}
 // autour des traverses existantes, pas de contreventement en croix, câble antichute, housse microperforée.
 const CONFIG={
   options:[
-    {cle:'fmt',libelle:'Format',defaut:'A',choix:[{valeur:'A',libelle:'500 × 1000 mm'},{valeur:'B',libelle:'800 × 1200 mm'}]},
-    {cle:'bas',libelle:'Bas du cadre',defaut:'U',choix:[{valeur:'U',libelle:'U arrondi (fabricant)'},{valeur:'arc',libelle:'Arc (forme du visuel)'}]}
+    {cle:'fmt',libelle:'Format',defaut:'A',choix:[{valeur:'A',libelle:'500 × 1000 mm'},{valeur:'B',libelle:'800 × 1200 mm'}]}
   ],
   vues:{
     trottoir:{libelle:'Trottoir',cible:[0,3.4,1.8],th:1.1,ph:1.78,r:9.5},
@@ -184,7 +183,7 @@ function etrier(z,p){
   [-dx,dx].forEach(xx=>{cyl(0.004,yTop-yBas,MAT.inox,xx,(yTop+yBas)/2,z,p);box(0.014,0.01,0.014,MAT.inox,xx,yBas+0.005,z,p);});
 }
 function construire(s){
-  const w=s.fmt==='A'?0.5:0.8,h=s.fmt==='A'?1.0:1.2,zc=1.6,R=s.fmt==='A'?0.09:0.12,rr=0.01;
+  s.bas='arc';const w=s.fmt==='A'?0.5:0.8,h=s.fmt==='A'?1.0:1.2,zc=1.6,R=s.fmt==='A'?0.09:0.12,rr=0.01;
   const yP=YT-TRAV_H/2-0.008;
   [-7.5,-5,-2.5,0,2.5,5,7.5].forEach(x=>{
     const g=groupe(x,0,0,dyn);
